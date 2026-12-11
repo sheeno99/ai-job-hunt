@@ -2,6 +2,8 @@
 
 You are enriching the candidate profile by discovering competencies hidden in documents and public online presence. This command is additive only — it never modifies existing profile content, only extends it.
 
+**Where profile data is written:** every profile file this command names is a blank tracked template. Read and write its copy in `my-data/profile/` instead (for example `my-data/profile/01-candidate-profile.md`), creating the copy from the template first if it does not exist. The same goes for `CLAUDE.md`'s Candidate Profile section (its copy is `my-data/profile/CLAUDE.md`, holding only that section) and for `cv/main_example.tex` (its copy is `my-data/cv/main_example.tex`). Never write personal details into a tracked file. See "Personal data" in `CLAUDE.md`.
+
 Follow these steps **exactly in order**. Do not skip steps.
 
 ---
@@ -21,30 +23,30 @@ Hold this content in context throughout the command. Do not re-read these files 
 
 Scan every available source for "experience items" — anything that implies skill, knowledge, or competency. Process sources in this order.
 
-### 1a. documents/cv/
-Read all files in `documents/cv/`. Extract:
+### 1a. my-data/documents/cv/
+Read all files in `my-data/documents/cv/`. Extract:
 - Every course or module listed (including university coursework and online courses)
 - Every certification mentioned, with issuer and date
 - Every job responsibility bullet point (tools, methods, outcomes)
 - Every independent project or side project
 - Every volunteer or extracurricular role
 
-### 1b. documents/linkedin/
-Read all files in `documents/linkedin/`. Extract:
+### 1b. my-data/documents/linkedin/
+Read all files in `my-data/documents/linkedin/`. Extract:
 - Courses and certifications in the "Licenses & Certifications" section
 - Skills and endorsements list
 - Volunteer experiences
 - Projects section
 - Any platform-specific items not already found in the CV
 
-### 1c. documents/diplomas/
-Read all files in `documents/diplomas/`. Extract:
+### 1c. my-data/documents/diplomas/
+Read all files in `my-data/documents/diplomas/`. Extract:
 - All course/module names listed on transcripts
 - Thesis title and subject area
 - Any specialisation or track name
 
-### 1d. documents/references/
-Read all files in `documents/references/`. Extract:
+### 1d. my-data/documents/references/
+Read all files in `my-data/documents/references/`. Extract:
 - Competency language used by the referee (what skills or qualities they mention)
 - Any specific projects, tools, or methods named
 

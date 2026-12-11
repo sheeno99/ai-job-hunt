@@ -17,7 +17,8 @@ This moves the state-file traffic into code. Three subcommands:
                ranked/vetoed/expired rows Step 5's report is built from
 
 Selection and projection follow Step 1's existing rules exactly (status
-filter, tracker exclusion, focus filter, `--limit`/`--all`); the write-back
+filter, tracker exclusion, focus filter, strongest /scrape fit first,
+`--limit`/`--all`); the write-back
 follows Step 4's existing rules exactly (the `location` -> `location_verdict`
 legacy migration, the deadline null-is-not-a-correction rule, verbatim
 strengths/gaps persistence, idempotent skip of already-ranked entries); the
@@ -47,8 +48,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / "job_scraper" / "seen_jobs.json"
-TRACKER = ROOT / "job_search_tracker.csv"
+STATE = ROOT / "my-data" / "job_scraper" / "seen_jobs.json"
+TRACKER = ROOT / "my-data" / "job_search_tracker.csv"
 
 # 04-job-evaluation.md
 WEIGHTS = {"technical": 0.30, "experience": 0.25, "behavioral": 0.15, "career": 0.30}
@@ -56,6 +57,15 @@ BANDS = ((75, "Strong Fit"), (60, "Good Fit"), (45, "Moderate Fit"), (30, "Weak 
 
 DEFAULT_LIMIT = 10
 URGENT_DAYS = 7
+# /scrape Step 3's quick fit. A capped batch takes the strongest first; an
+# entry without one (written before the field existed) sorts last.
+FIT_ORDER = {"high": 0, "medium": 1, "low": 2}
+
+
+def fit_tier(entry: dict) -> int:
+    """Tier of a stored fit such as "high" or Step 3's own "High match"."""
+    words = str(entry.get("fit") or "").lower().split()
+    return FIT_ORDER.get(words[0], len(FIT_ORDER)) if words else len(FIT_ORDER)
 ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -138,7 +148,10 @@ def cmd_candidates(args) -> int:
     excluded = tracker_pairs(args.tracker)
 
     selected, skipped_tracker = [], 0
-    for key, entry in seen.items():
+    # Strongest fit first, newest first within a fit: fresh postings matter
+    # most. Both sorts are stable, so stored order breaks same-day ties.
+    newest = sorted(seen.items(), key=lambda kv: str(kv[1].get("first_seen") or ""), reverse=True)
+    for key, entry in sorted(newest, key=lambda kv: fit_tier(kv[1])):
         status = entry.get("status")
         if args.all:
             if status == "skipped":

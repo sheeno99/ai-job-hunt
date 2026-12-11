@@ -6,7 +6,8 @@
 % test for cover.cls: it must always compile with xelatex to exactly 1 page.
 % It demonstrates the correct itemize pattern: the list sits OUTSIDE
 % \lettercontent{} (whose trailing \\ errors on \end{itemize}) and is
-% wrapped in Raleway-Medium so the bullet font matches the body.
+% wrapped in Raleway-Medium so the bullet font matches the body, with
+% Raleway-SemiBold declared as its bold face so \textbf labels render bold.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass[]{cover}
@@ -37,7 +38,7 @@
 
 \lettercontent{[Body paragraph: your most relevant experience, framed toward the tasks in the posting. Follow with 3--5 concrete bullets:]}
 
-{\raggedright\fontspec[Path = OpenFonts/fonts/raleway/]{Raleway-Medium}\fontsize{11pt}{13pt}\selectfont
+{\raggedright\fontspec[Path = OpenFonts/fonts/raleway/, BoldFont = Raleway-SemiBold]{Raleway-Medium}\fontsize{11pt}{13pt}\selectfont
 \begin{itemize}
     \item \textbf{[Achievement 1]:} [concrete result with a number where possible]
     \item \textbf{[Achievement 2]:} [skill or project mapped to a posting requirement]

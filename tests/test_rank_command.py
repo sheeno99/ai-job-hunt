@@ -555,7 +555,7 @@ class RankStateToolSpec(unittest.TestCase):
     def test_step1_never_reads_the_state_file_manually(self):
         step1 = self.sections.get("Step 1: Load State", "")
         self.assertIn(
-            "Never read `job_scraper/seen_jobs.json` into the conversation",
+            "Never read `my-data/job_scraper/seen_jobs.json` into the conversation",
             step1,
             "Step 1 must forbid the manual read this fix removes",
         )
@@ -627,7 +627,7 @@ class RankStateToolSpec(unittest.TestCase):
         self.assertIn(
             "never applies",
             step4,
-            "Step 4 must still state that job_search_tracker.csv is read-only for /rank",
+            "Step 4 must still state that my-data/job_search_tracker.csv is read-only for /rank",
         )
 
     def test_settings_and_guards_allow_the_new_tool(self):

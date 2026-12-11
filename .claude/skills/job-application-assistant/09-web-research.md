@@ -45,6 +45,10 @@ Two details worth knowing, both covered by `tests/test_robots_check.py`:
 - **The WAF usually blocks `robots.txt` too.** On `privatebank.barclays.com` the policy file itself returns 403 to `Claude-User` and 200 to a browser. The checker therefore reads the policy as a browser if the honest request is refused, then obeys it strictly. A policy you are prevented from reading cannot be honored, and `robots.txt` is not the protected resource.
 - **Do not substitute `urllib.robotparser`.** It ends a record at a blank line and matches rules in file order, so a real-world file like Barclays' (blank lines between `User-agent: *` and its rules, `Allow: /` listed before `Disallow: /cs/`) reads as "everything allowed". That fails open, in the one direction that matters.
 
+### A challenge page is never retried, whatever `robots.txt` says
+
+If the refusal is a CAPTCHA or security-check page ("Security Check", "verify you are human", a Cloudflare interstitial), or the request hangs until it times out, the site is running bot detection, and getting past bot detection is off-limits. Skip to escalation step 3. Known cases in this workspace: every Indeed site (`*.indeed.com`, a Cloudflare check on every page) and the `irishjobs.ie` / `jobs.ie` search pages (requests hang).
+
 ### The retry: curl with browser headers
 
 ```bash
@@ -82,7 +86,7 @@ Modern sites embed real copy inside JSON blobs in the markup, so useful text oft
 Try these in order and stop at the first that yields real content:
 
 1. **`WebFetch`** on the target URL. Cheapest, returns clean markdown.
-2. **Check `robots.txt`, then `curl` with browser headers** (above), then strip tags. Fixes the 403 class of failure. If `robots.txt` disallows the path for `*` or `Claude-User`, **skip this step entirely** and go to step 3.
+2. **Check `robots.txt`, then `curl` with browser headers** (above), then strip tags. Fixes the 403 class of failure. If `robots.txt` disallows the path for `*` or `Claude-User`, **skip this step entirely** and go to step 3. Skip it too when the refusal was a CAPTCHA or security-check page, the request hung, or the site is a known case (see above). If the curl retry itself returns a challenge page, stop there: no other headers, cookies or tools.
 3. **`WebSearch`** for the company or role by name, to find an alternative canonical URL: the employer's own careers portal is almost always richer than the aggregator that surfaced the posting, and it carries the reference ID and grade that aggregators drop.
 4. **Declare it genuinely unavailable** only after 1 to 3 have failed. In `/rank` that means marking the entry `expired`; in `/apply` it means telling the user the posting could not be retrieved and stopping rather than drafting from the title.
 

@@ -2,6 +2,10 @@
 
 You are running the onboarding setup for the AI Job Search framework. Your goal is to collect the user's professional information and populate all profile files so the `/apply` workflow works out of the box.
 
+**Where profile data is written:** every profile file this command names is a blank tracked template. Read and write its copy in `my-data/profile/` instead (for example `my-data/profile/01-candidate-profile.md`), creating the copy from the template first if it does not exist. The same goes for `CLAUDE.md`'s Candidate Profile section (its copy is `my-data/profile/CLAUDE.md`, holding only that section) and for `cv/main_example.tex` (its copy is `my-data/cv/main_example.tex`). Never write personal details into a tracked file. See "Personal data" in `CLAUDE.md`.
+
+If `my-data/` does not exist, create it by copying `templates/my-data/` (to back it up, the user can first make `my-data` a link to a cloud-synced folder; see `SETUP.md`).
+
 There are three paths into setup. Step 0 picks the right one; all three converge on Step 3 (file generation) and Step 4 (confirmation).
 
 ---
@@ -29,19 +33,19 @@ visibility cannot be determined — warn now and wait:
 Wait for the user's confirmation before showing the path prompt. A private origin, no
 origin, or a non-fork remote needs no warning — continue silently.
 
-Then, before greeting the user, scan the `documents/` folder. Use Glob with `documents/**/*` and count files per subfolder (`cv/`, `linkedin/`, `diplomas/`, `references/`, `projects/`, `applications/`).
+Then, before greeting the user, scan the `my-data/documents/` folder. Use Glob with `my-data/documents/**/*` and count files per subfolder (`cv/`, `linkedin/`, `diplomas/`, `references/`, `projects/`, `applications/`).
 
 Then welcome the user with a single message that lists three paths. The wording changes based on what was found.
 
-**If `documents/` has files** in one or more subfolders, lead with Path A:
+**If `my-data/documents/` has files** in one or more subfolders, lead with Path A:
 
 > **Welcome to the AI Job Search setup!**
 >
 > I'll help you build your professional profile so Claude can evaluate job postings, tailor CVs, write cover letters, and prepare you for interviews.
 >
-> I see files in your `documents/` folder: [list per subfolder, e.g. "2 in cv/, 1 in linkedin/, 3 in references/"]. Three ways to start:
+> I see files in your `my-data/documents/` folder: [list per subfolder, e.g. "2 in cv/, 1 in linkedin/, 3 in references/"]. Three ways to start:
 >
-> **Path A: Read my documents folder** (recommended for what you have) - I'll read everything in `documents/`, cross-reference for consistency, and build your profile from real source materials. Idempotent and safe to re-run as you add more documents.
+> **Path A: Read my documents folder** (recommended for what you have) - I'll read everything in `my-data/documents/`, cross-reference for consistency, and build your profile from real source materials. Idempotent and safe to re-run as you add more documents.
 >
 > **Path B: Single CV import** - Paste or @-mention a single CV/resume here. I'll extract it and ask follow-up questions for what's missing.
 >
@@ -49,7 +53,7 @@ Then welcome the user with a single message that lists three paths. The wording 
 >
 > Which would you like?
 
-**If `documents/` is empty or missing**, surface Path A as a "do this if you have materials" option:
+**If `my-data/documents/` is empty or missing**, surface Path A as a "do this if you have materials" option:
 
 > **Welcome to the AI Job Search setup!**
 >
@@ -57,7 +61,7 @@ Then welcome the user with a single message that lists three paths. The wording 
 >
 > Three ways to start:
 >
-> **Path A: Documents folder** (best signal if you have several materials) - Drop your CV / LinkedIn export / diplomas / reference letters / project summaries in the `documents/` folder, then say "go". I'll read everything and build your profile from it. See `documents/README.md` for the folder layout.
+> **Path A: Documents folder** (best signal if you have several materials) - Drop your CV / LinkedIn export / diplomas / reference letters / project summaries in the `my-data/documents/` folder, then say "go". I'll read everything and build your profile from it. See `templates/my-data/documents/README.md` for the folder layout.
 >
 > **Path B: Single CV import** - Paste or @-mention a single CV/resume here. I'll extract it and ask follow-up questions for what's missing.
 >
@@ -65,19 +69,19 @@ Then welcome the user with a single message that lists three paths. The wording 
 >
 > Which would you like?
 
-Wait for the user's choice. If they pick A but the folder is still empty, tell them what to add (point at `documents/README.md`) and stop.
+Wait for the user's choice. If they pick A but the folder is still empty, tell them what to add (point at `templates/my-data/documents/README.md`) and stop.
 
 ---
 
 ## Path A: Documents Folder
 
-Reads structured documents in `documents/`, cross-references them for consistency, and merges extracted data into the seven profile skill files. Read-before-write and idempotent: changes already present will not be proposed again.
+Reads structured documents in `my-data/documents/`, cross-references them for consistency, and merges extracted data into the seven profile skill files. Read-before-write and idempotent: changes already present will not be proposed again.
 
 Follow these steps **exactly in order**.
 
 ### Step A1: Inventory
 
-Use Glob with `documents/**/*` to scan the full tree. Print:
+Use Glob with `my-data/documents/**/*` to scan the full tree. Print:
 
 ```
 ## Documents Found
@@ -92,7 +96,7 @@ Use Glob with `documents/**/*` to scan the full tree. Print:
 I will read these and cross-reference before proposing any changes.
 ```
 
-If every subfolder is empty, stop and tell the user to populate the folder. Point at `documents/README.md` for the layout.
+If every subfolder is empty, stop and tell the user to populate the folder. Point at `templates/my-data/documents/README.md` for the layout.
 
 ### Step A2: Read Existing Skill Files
 
@@ -431,7 +435,7 @@ If Path A left any STAR stubs in `07-interview-prep.md`, also note:
 
 ## Design Principles
 
-- Three onboarding paths converge on the same skill files. Step 0 picks the right path based on what's in `documents/`. Steps 3 and 4 are shared.
+- Three onboarding paths converge on the same skill files. Step 0 picks the right path based on what's in `my-data/documents/`. Steps 3 and 4 are shared.
 - Path A is read-before-write and idempotent. Re-running it as documents are added does not duplicate or overwrite existing content; conflicts are surfaced for explicit resolution.
 - Path A labels inferred behavioral or style additions so the user can review them critically before relying on them.
 - Each section in Path C is a natural conversation, not a form. The user can skip optional sections.

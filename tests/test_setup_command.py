@@ -91,7 +91,7 @@ class TemplatesStillCarryThePlaceholders(unittest.TestCase):
 
 
 class SetupPathAProjectsIngestion(unittest.TestCase):
-    """Guards for /setup Path A document ingestion of documents/projects/."""
+    """Guards for /setup Path A document ingestion of my-data/documents/projects/."""
 
     def setUp(self):
         self.text = COMMAND.read_text(encoding="utf-8")

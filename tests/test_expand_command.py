@@ -22,10 +22,10 @@ class ExpandCommandTests(unittest.TestCase):
     def test_expand_covers_all_discovery_sources(self):
         text = EXPAND_COMMAND_FILE.read_text(encoding="utf-8")
         sources = [
-            "documents/cv/",
-            "documents/linkedin/",
-            "documents/diplomas/",
-            "documents/references/",
+            "my-data/documents/cv/",
+            "my-data/documents/linkedin/",
+            "my-data/documents/diplomas/",
+            "my-data/documents/references/",
             "GitHub Profile",
         ]
         for src in sources:
@@ -37,7 +37,7 @@ class ExpandCommandTests(unittest.TestCase):
         self.assertIn("Independent Projects & Portfolio", text)
         self.assertIn("GitHub — repo-name", text)
         self.assertIn("Portfolio & projects grounded in code", text)
-        self.assertNotIn("documents/projects/", text)
+        self.assertNotIn("my-data/documents/projects/", text)
 
     def test_expand_enforces_additive_and_confirmation_principles(self):
         text = EXPAND_COMMAND_FILE.read_text(encoding="utf-8")

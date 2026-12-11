@@ -19,12 +19,22 @@ venv/
 *.fdb_latexmk
 build/
 
-# Personal data (never commit these)
+# All personal data lives in my-data/ (a link to a OneDrive folder on the owner's
+# machine). No trailing slash: git can see a Windows junction as a symlink, and a
+# `my-data/` rule would then not match it.
+/my-data
+# Skills can resolve paths relative to their own directory (see the **/job_scraper
+# rules below), so also catch a my-data/ created inside .claude/.
+.claude/**/my-data
+
+# Personal data (never commit these). Kept as a second guard for stray output
+# written to the old locations.
 salary_data.json
 # Match at any depth: the job-scraper skill resolves `job_scraper/` relative to
 # its own directory, so these land at .claude/skills/job-scraper/job_scraper/*.
 # A rooted `job_scraper/...` pattern silently fails to match them.
 **/job_scraper/seen_jobs.json
+**/job_scraper/alert_state.json
 **/job_scraper/notion_sync.json
 **/job_scraper/*.md
 *_BehavioralReport.pdf
@@ -118,3 +128,4 @@ company_research/*.json
 
 # Brainstorm mockups (superpowers visual companion) - never ship
 .superpowers/
+

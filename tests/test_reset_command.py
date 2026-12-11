@@ -5,10 +5,10 @@ does not deliver, because something that writes personal data is missing
 from the Step 1 preview the user confirms and from the Step 3 execution.
 
 Documents scope: /reset ends its documents pass by telling the user "The
-`documents/` folder is now empty." That statement is only true if every
+`my-data/documents/` folder is now empty." That statement is only true if every
 personal-data drop folder is actually covered by both the Step 1 preview
-and the Step 3 delete block. `documents/postings/` was missing from both
-while being documented in documents/README.md and protected as personal
+and the Step 3 delete block. `my-data/documents/postings/` was missing from both
+while being documented in templates/my-data/documents/README.md and protected as personal
 data by tools/security_guards.py (review finding F26, 2026-08-19), so a
 reset silently kept the user's hand-pasted job postings.
 
@@ -38,9 +38,9 @@ SETUP = REPO / ".claude" / "commands" / "setup.md"
 
 
 def tracked_document_subfolders():
-    """Names of documents/ subfolders tracked in git (ignores local noise)."""
+    """Names of the documents/ subfolders in the tracked my-data skeleton."""
     out = subprocess.run(
-        ["git", "ls-files", "documents/"],
+        ["git", "ls-files", "templates/my-data/documents/"],
         cwd=REPO,
         capture_output=True,
         text=True,
@@ -49,8 +49,8 @@ def tracked_document_subfolders():
     folders = set()
     for line in out.splitlines():
         parts = line.split("/")
-        if len(parts) >= 3:  # documents/<subfolder>/<file...>
-            folders.add(parts[1])
+        if len(parts) >= 5:  # templates/my-data/documents/<subfolder>/<file...>
+            folders.add(parts[3])
     return folders
 
 
@@ -64,23 +64,23 @@ class TestResetCoversEveryDocumentsSubfolder(unittest.TestCase):
 
     def test_preview_lists_every_subfolder(self):
         missing = [
-            f for f in sorted(self.folders) if f"documents/{f}/" not in self.text
+            f for f in sorted(self.folders) if f"my-data/documents/{f}/" not in self.text
         ]
         self.assertEqual(
             missing,
             [],
-            "reset.md's preview never mentions these documents/ subfolders, "
+            "reset.md's preview never mentions these my-data/documents/ subfolders, "
             f"so the user confirms a deletion list that omits them: {missing}",
         )
 
     def test_delete_block_removes_every_subfolder(self):
-        deleted = set(re.findall(r"rm -r?f documents/(\w+)/", self.text))
+        deleted = set(re.findall(r"rm -r?f my-data/documents/(\w+)/", self.text))
         missing = sorted(self.folders - deleted)
         self.assertEqual(
             missing,
             [],
-            "reset.md's delete block has no rm line for these documents/ "
-            'subfolders, yet the command then claims "The `documents/` '
+            "reset.md's delete block has no rm line for these my-data/documents/ "
+            'subfolders, yet the command then claims "The `my-data/documents/` '
             f'folder is now empty.": {missing}',
         )
 

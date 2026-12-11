@@ -37,9 +37,11 @@ class NotionSyncCommandSpec(unittest.TestCase):
             self.assertIn(section, text, f"spec lost its {section!r} section")
 
     def test_personal_sync_state_is_gitignored(self):
+        rules = GITIGNORE.read_text(encoding="utf-8").splitlines()
+        self.assertIn("**/job_scraper/notion_sync.json", rules, "skill-relative state needs its own rule")
         self.assertIn(
-            "job_scraper/notion_sync.json",
-            GITIGNORE.read_text(encoding="utf-8"),
+            "/my-data",
+            rules,
             "notion_sync.json is personal state and must never be committable",
         )
 

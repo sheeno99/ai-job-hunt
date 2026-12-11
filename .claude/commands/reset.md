@@ -2,6 +2,10 @@
 
 You are resetting parts of the job search framework back to a blank state so the user can start fresh with `/setup`.
 
+**Where profile data is written:** every profile file this command names is a blank tracked template. Read and write its copy in `my-data/profile/` instead (for example `my-data/profile/01-candidate-profile.md`), creating the copy from the template first if it does not exist. The same goes for `CLAUDE.md`'s Candidate Profile section (its copy is `my-data/profile/CLAUDE.md`, holding only that section) and for `cv/main_example.tex` (its copy is `my-data/cv/main_example.tex`). Never write personal details into a tracked file. See "Personal data" in `CLAUDE.md`.
+
+Clearing a profile file means clearing its `my-data/profile/` copy. Deleting the copy is equivalent: the blank tracked template then applies again.
+
 **This command is destructive.** Nothing is deleted until the user explicitly confirms. Follow these steps exactly in order.
 
 ---
@@ -11,7 +15,7 @@ You are resetting parts of the job search framework back to a blank state so the
 Check `$ARGUMENTS` for a scope keyword:
 
 - `profile` — clears candidate profile data from skill files only
-- `documents` — deletes user-provided files from the `documents/` folder only
+- `documents` — deletes user-provided files from the `my-data/documents/` folder only
 - `all` — both of the above
 
 If `$ARGUMENTS` is empty or does not contain a recognized scope keyword, ask:
@@ -20,7 +24,7 @@ If `$ARGUMENTS` is empty or does not contain a recognized scope keyword, ask:
 >
 > - **`profile`** — Clears candidate data from the skill files (profile, behavioral, STAR examples, profile statements, personalized evaluation criteria, search queries). The framework structure, scoring framework, and writing rules are preserved. Use this to re-run `/setup` from scratch.
 >
-> - **`documents`** — Deletes all files you've placed in the `documents/` folder (CV PDFs, LinkedIn export, diplomas, references, project summaries, pasted job postings, past applications). The folder structure and `README.md` are preserved.
+> - **`documents`** — Deletes all files you've placed in the `my-data/documents/` folder (CV PDFs, LinkedIn export, diplomas, references, project summaries, pasted job postings, past applications). The folder structure and `README.md` are preserved.
 >
 > - **`all`** — Both of the above.
 >
@@ -80,39 +84,40 @@ Present as:
 The following files are NOT touched (they contain framework rules, not candidate data):
   - 03-writing-style.md
 
-Outside the profile scope, still holding your personal data: CLAUDE.md and
-cv/main_example.tex. This scope covers skill files only.
+Outside the profile scope, still holding your personal data:
+my-data/profile/CLAUDE.md and my-data/cv/main_example.tex. This scope covers
+skill files only.
 ```
 
 ### If scope includes `documents`:
 
-Use Glob to list all files present in `documents/cv/`, `documents/linkedin/`, `documents/diplomas/`, `documents/references/`, `documents/projects/`, `documents/postings/`, and `documents/applications/`. Present as:
+Use Glob to list all files present in `my-data/documents/cv/`, `my-data/documents/linkedin/`, `my-data/documents/diplomas/`, `my-data/documents/references/`, `my-data/documents/projects/`, `my-data/documents/postings/`, and `my-data/documents/applications/`. Present as:
 
 ```
 ## Documents reset will delete:
 
-documents/cv/
+my-data/documents/cv/
   - [filename] or "(empty)"
 
-documents/linkedin/
+my-data/documents/linkedin/
   - [filename] or "(empty)"
 
-documents/diplomas/
+my-data/documents/diplomas/
   - [filename] or "(empty)"
 
-documents/references/
+my-data/documents/references/
   - [filename] or "(empty)"
 
-documents/projects/
+my-data/documents/projects/
   - [filename] or "(empty)"
 
-documents/postings/
+my-data/documents/postings/
   - [filename] or "(empty)"
 
-documents/applications/
+my-data/documents/applications/
   - [subfolder/filename] or "(empty)"
 
-documents/README.md — NOT deleted (instructions file)
+templates/my-data/documents/README.md — NOT deleted (instructions file)
 ```
 
 If all document subfolders are already empty, state "All document subfolders are already empty — nothing to delete." and skip the confirmation step for this scope.
@@ -242,16 +247,16 @@ Leave the rest of the file intact: the portal-CLI and WebSearch-fallback explana
 
 ### Documents reset
 
-For each non-empty document subfolder, delete all files within it using Bash `rm`. Do not delete the folder itself, and do not delete `documents/README.md`.
+For each non-empty document subfolder, delete all files within it using Bash `rm`. Do not delete the folder itself, and do not delete `templates/my-data/documents/README.md`.
 
 ```bash
-rm -f documents/cv/*
-rm -f documents/linkedin/*
-rm -f documents/diplomas/*
-rm -f documents/references/*
-rm -f documents/projects/*
-rm -f documents/postings/*
-rm -rf documents/applications/*/
+rm -f my-data/documents/cv/*
+rm -f my-data/documents/linkedin/*
+rm -f my-data/documents/diplomas/*
+rm -f my-data/documents/references/*
+rm -f my-data/documents/projects/*
+rm -f my-data/documents/postings/*
+rm -rf my-data/documents/applications/*/
 ```
 
 ---
@@ -273,12 +278,12 @@ After the reset is complete, report:
 Then tell the user what to do next based on what was reset:
 
 **If profile was reset:**
-> The skill files are now blank. Run `/setup` to repopulate them. The command auto-detects any files in your `documents/` folder and offers to read from there; otherwise it walks you through a CV import or interactive interview.
+> The skill files are now blank. Run `/setup` to repopulate them. The command auto-detects any files in your `my-data/documents/` folder and offers to read from there; otherwise it walks you through a CV import or interactive interview.
 >
-> Note that `CLAUDE.md` and `cv/main_example.tex` are outside the `profile` scope and still hold your personal data. If you are handing this fork over or making it public, clear them by hand.
+> Note that `my-data/profile/CLAUDE.md` and `my-data/cv/main_example.tex` are outside the `profile` scope and still hold your personal data. Nothing personal is in the tracked files, so the repo itself is safe to share; delete those two by hand if you want them gone.
 
 **If documents were reset:**
-> The `documents/` folder is now empty. Add your career documents and run `/setup` to populate your profile. See `documents/README.md` for instructions on what to put where.
+> The `my-data/documents/` folder is now empty. Add your career documents and run `/setup` to populate your profile. See `templates/my-data/documents/README.md` for instructions on what to put where.
 
 **If both were reset:**
-> Both your profile files and documents folder are now empty. Add documents to `documents/` (or skip and use the CV import / interview path), then run `/setup`.
+> Both your profile files and documents folder are now empty. Add documents to `my-data/documents/` (or skip and use the CV import / interview path), then run `/setup`.

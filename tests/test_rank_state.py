@@ -99,6 +99,40 @@ class Candidates(RankStateCase):
         self.assertEqual(len(out["selected"]), 15)
         self.assertEqual(out["deferred"], 0)
 
+    def test_stronger_scrape_fit_is_selected_first_and_newest_within_a_fit(self):
+        # A run scores a capped batch, so without this a new High-fit find
+        # queues behind every older Medium and Low entry in stored order.
+        self.write_state(
+            {
+                "low": entry(title="Role L", fit="low"),
+                "medium": entry(title="Role M", fit="medium"),
+                "high-ranked": entry(title="Role H0", fit="high", status="ranked", rank_score=80),
+                "high-old": entry(title="Role H1", fit="high", first_seen="2026-08-30"),
+                "high-new": entry(title="Role H2", fit="High match", first_seen="2026-09-02"),
+            }
+        )
+        out = self.run_tool("candidates", "--limit", "3", "--tracker", str(self.tmp / "none.csv"))
+        self.assertEqual(
+            [row["key"] for row in out["selected"]],
+            ["high-new", "high-old", "medium"],
+            "strongest fit first, newest first within a fit, and the status filter runs before the limit",
+        )
+        self.assertEqual(out["eligible"], 4)
+        self.assertEqual(out["deferred"], 1)
+
+    def test_fit_values_outside_the_known_tiers_sort_last_in_stored_order(self):
+        self.write_state(
+            {
+                "blank": entry(title="Role B", fit="  "),
+                "null": entry(title="Role N", fit=None),
+                "missing": entry(title="Role X"),
+                "odd": entry(title="Role O", fit="excellent"),
+                "low": entry(title="Role L", fit=" LOW "),
+            }
+        )
+        out = self.run_tool("candidates", "--limit", "0", "--tracker", str(self.tmp / "none.csv"))
+        self.assertEqual([row["key"] for row in out["selected"]], ["low", "blank", "null", "missing", "odd"])
+
     def test_tracker_pairs_are_excluded(self):
         self.write_state({"a": entry(company="Acme", title="SOC Analyst"), "b": entry(company="Other")})
         tracker = self.tmp / "tracker.csv"

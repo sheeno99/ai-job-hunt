@@ -64,11 +64,16 @@ ALLOWED_PERMISSIONS = {
 
 # Personal-data ignore rules that must never disappear from .gitignore.
 REQUIRED_IGNORE_RULES = [
+    # The personal-data folder (all profile files and output). No trailing
+    # slash, so it also matches when git sees the Windows junction as a symlink.
+    "/my-data",
+    ".claude/**/my-data",
     "salary_data.json",
     # Depth-independent: the job-scraper skill resolves `job_scraper/` relative
     # to its own directory, so the state file lands under .claude/skills/... and
     # a repo-rooted rule silently fails to match it.
     "**/job_scraper/seen_jobs.json",
+    "**/job_scraper/alert_state.json",  # Gmail message ids of alert emails already read
     "**/job_scraper/notion_sync.json",
     "**/job_scraper/*.md",
     "*_BehavioralReport.pdf",

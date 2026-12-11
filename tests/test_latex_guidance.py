@@ -25,6 +25,7 @@ COVER_TEMPLATES = SKILL_DIR / "06-cover-letter-templates.md"
 APPLY = REPO / ".claude" / "commands" / "apply.md"
 EXAMPLE_CV = REPO / "cv" / "main_example.tex"
 EXAMPLE_COVER = REPO / "cover_letters" / "cover_example.tex"
+CLAUDE_MD = REPO / "CLAUDE.md"
 
 # \item whose body starts with [ - with or without whitespace between.
 # LaTeX skips spaces while scanning for the optional argument, so
@@ -174,6 +175,40 @@ class TestPdflatexFontEncodingGuard(unittest.TestCase):
 
     def test_cv_guide_preamble_guards_fontenc_for_pdflatex(self):
         self.assert_has_guarded_fontenc(CV_TEMPLATES)
+
+
+class TestCoverLetterBulletBoldFace(unittest.TestCase):
+    """The cover-letter bullet-list font wrapper must declare a bold face.
+
+    `\\fontspec[Path = ...]{Raleway-Medium}` alone defines no bold series, so
+    `\\textbf{Label:}` inside the list renders in Medium. XeLaTeX only logs
+    "Font shape ... undefined" and the letter still compiles to one clean
+    page, so the documented pattern is the only place a test can catch it.
+    """
+
+    RALEWAY_WRAPPER = re.compile(r"\\fontspec\[([^\]]*)\]\{Raleway-Medium\}")
+
+    def assert_wrapper_declares_bold(self, path):
+        options = self.RALEWAY_WRAPPER.findall(path.read_text(encoding="utf-8"))
+        self.assertNotEqual(options, [], f"{path.name} lost its bullet-list font wrapper")
+        self.assertEqual(
+            [opts for opts in options if "BoldFont" not in opts],
+            [],
+            f"{path.name}: a Raleway-Medium wrapper without BoldFont renders "
+            "\\textbf labels in Medium; add BoldFont = Raleway-SemiBold",
+        )
+
+    def test_example_cover_letter_declares_the_bold_face(self):
+        self.assert_wrapper_declares_bold(EXAMPLE_COVER)
+
+    def test_cover_letter_guide_declares_the_bold_face(self):
+        self.assert_wrapper_declares_bold(COVER_TEMPLATES)
+
+    def test_apply_fix_declares_the_bold_face(self):
+        self.assert_wrapper_declares_bold(APPLY)
+
+    def test_verification_checklist_declares_the_bold_face(self):
+        self.assert_wrapper_declares_bold(CLAUDE_MD)
 
 
 if __name__ == "__main__":
